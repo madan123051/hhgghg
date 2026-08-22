@@ -74,6 +74,7 @@ export const EditApiKeyDialog: FC<EditApiKeyDialogProps> = ({
         pollenBudget: apiKey.pollenBalance ?? null,
         pollenType: (apiKey.pollenType as "quest" | "paid" | null) ?? null,
         accountPermissions: (apiKey.permissions?.account as string[]) ?? null,
+        questPollenOnly: apiKey.questPollenOnly ?? null,
         expiryDays,
     });
 
