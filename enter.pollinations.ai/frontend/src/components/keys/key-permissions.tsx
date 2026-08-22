@@ -17,9 +17,9 @@ export interface KeyPermissions {
 }
 
 export function useKeyPermissions(initial: Partial<KeyPermissions> = {}) {
-    const [allowedModels, setAllowedModels] = useState(
-        initial.allowedModels ?? null,
-    );
+    const [allowedModels, setAllowedModels] = useState<
+        (string | ModelPermissionEntry)[] | null
+    >(initial.allowedModels ?? null);
     const [pollenBudget, setPollenBudget] = useState(
         initial.pollenBudget ?? null,
     );

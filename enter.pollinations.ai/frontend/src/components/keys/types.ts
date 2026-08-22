@@ -37,7 +37,7 @@ export type CreateApiKey = {
     name: string;
     description?: string;
     keyType?: "publishable" | "secret";
-    /** Model IDs this key can access. null = all models allowed */
+    /** Model IDs or {id, pollenType} objects this key can access. null = all models allowed */
     allowedModels?: (string | ModelPermissionEntry)[] | null;
     /** Pollen budget cap for this key. null = unlimited */
     pollenBudget?: number | null;
