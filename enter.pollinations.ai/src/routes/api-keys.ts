@@ -1,5 +1,6 @@
 import type { ModelPermissionEntry } from "@shared/auth/api-key.ts";
 import {
+    type CreateApiKeyAuthClient,
     createApiKeyForUser,
     validateRedirectUriFormat,
 } from "@shared/auth/api-key-creation.ts";
@@ -282,7 +283,7 @@ export const apiKeysRoutes = new Hono<Env>()
                     : "dashboard";
 
             const created = await createApiKeyForUser({
-                authClient: c.var.auth.client,
+                authClient: c.var.auth.client as CreateApiKeyAuthClient,
                 dbBinding: c.env.DB,
                 userId: user.id,
                 name: input.name,

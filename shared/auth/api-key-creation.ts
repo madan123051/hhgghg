@@ -42,7 +42,7 @@ type CreateApiKeyForUserInput = {
     defaultCreatedVia: string;
 };
 
-type CreateApiKeyAuthClient = {
+export type CreateApiKeyAuthClient = {
     api: {
         createApiKey: (args: {
             body: {
