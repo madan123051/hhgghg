@@ -1,10 +1,15 @@
 import type { OpRunwayRow, OpTransactionRow } from "../types";
+import {
+    EXPENSE_CATEGORY_ORDER,
+    runwayCategory,
+    transactionCategory,
+} from "./categories";
 import { toUsd } from "./fx";
-import { CATEGORY_ORDER, monthShift } from "./insights";
+import { monthShift } from "./insights";
 import { WINDOW_START } from "./months";
 
 const MONTH_RE = /^\d{4}-\d{2}$/;
-const RUNWAY_CATEGORY_ORDER = ["revenue", ...CATEGORY_ORDER];
+const RUNWAY_CATEGORY_ORDER = ["revenue", ...EXPENSE_CATEGORY_ORDER];
 
 export type RunwayAssumption = OpRunwayRow & {
     amountUsd: number;
@@ -37,6 +42,7 @@ export type RunwayResult = {
     assumptions: RunwayAssumption[];
     openingBalanceDate: string | null;
     openingBalanceUsd: number | null;
+    currentBalanceDate: string | null;
     mtdCashUsd: number | null;
     projectedMonthEndCashUsd: number | null;
     runwayMonths: number | null;
@@ -57,12 +63,6 @@ function monthRange(start: string, end: string): string[] {
 
 function normalizedVendor(value: string) {
     return value.trim() || "unmatched";
-}
-
-// Uncategorized facts stay visible as "other" — folding them into a named
-// bucket would silently misstate that bucket.
-function normalizedCategory(value: string) {
-    return value.trim() || "other";
 }
 
 function matrixKey(category: string, vendor: string) {
@@ -94,6 +94,28 @@ function latestOpeningBalance(facts: OpRunwayRow[]) {
         )[0];
 }
 
+function latestCurrentBalance(facts: OpRunwayRow[]) {
+    const balances = facts.filter((fact) => fact.kind === "current_balance");
+    const date = balances
+        .map((fact) => fact.date)
+        .sort()
+        .at(-1);
+    if (!date) return null;
+    return {
+        date,
+        amountUsd: balances
+            .filter((fact) => fact.date === date)
+            .reduce(
+                (sum, fact) =>
+                    sum +
+                    (Number(fact.amount) === 0
+                        ? 0
+                        : toUsd(fact.amount, fact.currency, fact.date)),
+                0,
+            ),
+    };
+}
+
 export function buildRunway(
     transactions: OpTransactionRow[],
     facts: OpRunwayRow[],
@@ -110,7 +132,7 @@ export function buildRunway(
     for (const row of transactions) {
         const month = row.date.slice(0, 7);
         if (!MONTH_RE.test(month) || month < WINDOW_START) continue;
-        const category = normalizedCategory(row.category);
+        const category = transactionCategory(row);
         const vendor = normalizedVendor(row.vendor);
         const key = matrixKey(category, vendor);
         const months = actualByMonth.get(month) ?? new Map<string, number>();
@@ -128,7 +150,7 @@ export function buildRunway(
         if (fact.kind !== "forecast") continue;
         const month = fact.date.slice(0, 7);
         if (!MONTH_RE.test(month) || month < WINDOW_START) continue;
-        const category = normalizedCategory(fact.category);
+        const category = runwayCategory(fact);
         const vendor = normalizedVendor(fact.vendor);
         const key = matrixKey(category, vendor);
         const amountUsd = toUsd(fact.amount, fact.currency, fact.date);
@@ -150,6 +172,7 @@ export function buildRunway(
         (fact) => fact.kind === "opening_balance",
     );
     const opening = latestOpeningBalance(facts);
+    const currentBalance = latestCurrentBalance(facts);
     if (!opening) {
         flags.push(
             "No opening balance fact; running cash and runway are unavailable.",
@@ -288,7 +311,8 @@ export function buildRunway(
         let runningCashUsd: number | null = null;
         if (runningStarted && plannedRunningCashUsd != null) {
             if (column.kind === "current") {
-                runningCashUsd = plannedRunningCashUsd + netUsd;
+                runningCashUsd =
+                    currentBalance?.amountUsd ?? plannedRunningCashUsd + netUsd;
             } else {
                 plannedRunningCashUsd += netUsd;
                 runningCashUsd = plannedRunningCashUsd;
@@ -336,6 +360,7 @@ export function buildRunway(
         assumptions,
         openingBalanceDate,
         openingBalanceUsd,
+        currentBalanceDate: currentBalance?.date ?? null,
         mtdCashUsd,
         projectedMonthEndCashUsd,
         runwayMonths,
