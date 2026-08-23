@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "0a21693c-efe4-4b36-ba61-4e2bb3c2ed19",
+  "id": "787da015-3597-4237-a952-d212e6163abe",
   "prevId": "e139f3f2-7a00-4878-b145-95c3ce0e28fb",
   "tables": {
     "account": {
@@ -283,27 +283,20 @@
           "notNull": false,
           "autoincrement": false
         },
+        "pollen_type": {
+          "name": "pollen_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": null
+        },
         "pollen_balance": {
           "name": "pollen_balance",
           "type": "real",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "pollen_type": {
-          "name": "pollen_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "quest_pollen_only": {
-          "name": "quest_pollen_only",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
         },
         "byop_client_key_id": {
           "name": "byop_client_key_id",
