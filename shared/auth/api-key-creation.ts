@@ -51,7 +51,7 @@ export type CreateApiKeyAuthClient = {
                 userId: string;
                 expiresIn?: number;
                 metadata?: Record<string, unknown>;
-                permissions?: Record<string, string[] | ModelPermissionEntry[]>;
+                permissions?: Record<string, string[]>;
             };
         }) => Promise<{
             id?: string;
@@ -287,7 +287,9 @@ export async function createApiKeyForUser({
             ...(expiresIn != null && { expiresIn }),
             metadata: baseMetadata,
             permissions:
-                Object.keys(permissions).length > 0 ? permissions : undefined,
+                Object.keys(permissions).length > 0
+                    ? (permissions as Record<string, string[]>)
+                    : undefined,
         },
     });
 
