@@ -1,1 +1,0 @@
-ALTER TABLE `apikey` ADD `pollen_type` text;
