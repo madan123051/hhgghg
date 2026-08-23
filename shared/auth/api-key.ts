@@ -428,7 +428,7 @@ function normalizePermissions(
                     }
                 }
             }
-            if (safeEntries.length) {
+            if (safeEntries.length || key === "models") {
                 permissions[key] = safeEntries;
             }
         } else {
