@@ -16,7 +16,12 @@ type McpServerDefinitionBase = {
     binding: McpBindingName;
 };
 
-export type McpBindingName = "POLLINATIONS_MCP";
+export type McpBindingName =
+    | "POLLINATIONS_MCP"
+    | "FFMPEG_MCP"
+    | "PYTHON_MCP"
+    | "BROWSER_MCP"
+    | "STORAGE_MCP";
 
 export type McpServerDefinition = McpServerDefinitionBase &
     (
@@ -35,6 +40,43 @@ export const MCP_SERVERS = [
         description:
             "Generate text, images, audio, video, embeddings, and 3D assets with Pollinations.",
         binding: "POLLINATIONS_MCP",
+        billing: "downstream",
+    },
+    {
+        id: "ffmpeg",
+        name: "FFmpeg",
+        description:
+            "Run FFmpeg against public HTTPS media and return hosted outputs.",
+        binding: "FFMPEG_MCP",
+        billing: "usage_receipt",
+        provider: "cloudflare",
+        eventType: "tool.media",
+    },
+    {
+        id: "python",
+        name: "Python",
+        description:
+            "Run short Python calculations in an ephemeral network-disabled container.",
+        binding: "PYTHON_MCP",
+        billing: "usage_receipt",
+        provider: "cloudflare",
+        eventType: "tool.code",
+    },
+    {
+        id: "browser",
+        name: "Browser",
+        description:
+            "Fetch rendered web pages as Markdown, screenshots, or PDFs.",
+        binding: "BROWSER_MCP",
+        billing: "usage_receipt",
+        provider: "cloudflare",
+        eventType: "tool.browser",
+    },
+    {
+        id: "storage",
+        name: "Storage",
+        description: "Store and retrieve small files in Pollinations storage.",
+        binding: "STORAGE_MCP",
         billing: "downstream",
     },
 ] as const satisfies readonly McpServerDefinition[];
