@@ -400,7 +400,6 @@ export const track = (eventType: EventType) =>
                         // A private endpoint only earns a reward when it backs
                         // its owner's public listing. Cross-owner private
                         // fallbacks are rejected when the fallback is linked.
->>>>>>> 79fa28ec2 (feat: add questPollenOnly key-level toggle for quest models)
                         communityModelReward:
                             servedCommunityEndpoint?.visibility === "public"
                                 ? {
