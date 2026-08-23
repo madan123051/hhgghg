@@ -1,4 +1,7 @@
-import { extractAllowedModelIds } from "@shared/auth/api-key.ts";
+import {
+    extractAllowedModelIds,
+    resolveModelPollenType,
+} from "@shared/auth/api-key.ts";
 import { getUserBalance, payerBucketToMeter } from "@shared/billing/balance.ts";
 import {
     handleBalanceDeduction,
@@ -1367,11 +1370,25 @@ async function createRealtimeBillingContext(
         );
     }
 
+    // Resolve effective pollen type with precedence:
+    // 1. paidOnly models always use pack (ignore everything else)
+    // 2. Per-model override from permissions.models
+    // 3. Key-level pollenType restriction
+    const isPaidOnly = modelInfo.definition.paidOnly ?? false;
+    const keyPollenType = c.var.auth.apiKey?.pollenType ?? null;
+    const effectivePollenType = isPaidOnly
+        ? null
+        : resolveModelPollenType(
+              c.var.auth.apiKey?.permissions,
+              modelInfo.resolved,
+              keyPollenType,
+          );
+
     return {
         // requireUser() above proves the id, which the optional field cannot.
         identity: { ...requestIdentity(c.var.auth), userId: user.id },
         apiKeyPollenBalance: c.var.auth.apiKey?.pollenBalance,
-        keyPollenType: c.var.auth.apiKey?.pollenType,
+        keyPollenType: effectivePollenType,
         byopClientKeyId: c.var.auth.apiKey?.byopClientKeyId,
         modelRequested: modelInfo.requested,
         resolvedModelRequested: modelInfo.resolved,
